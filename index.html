@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Text to Voice</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 700px;
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+      color: #333;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #777;
+      margin-bottom: 25px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 220px;
+      padding: 15px;
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      resize: vertical;
+      font-size: 17px;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: #667eea;
+    }
+
+    label {
+      display: block;
+      margin-top: 18px;
+      margin-bottom: 8px;
+      font-weight: bold;
+      color: #444;
+    }
+
+    select,
+    input[type="range"] {
+      width: 100%;
+    }
+
+    select {
+      padding: 12px;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    button {
+      border: none;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+
+    .speak {
+      width: 100%;
+      background: #667eea;
+      color: white;
+    }
+
+    .speak:hover {
+      background: #5568d8;
+    }
+
+    .stop {
+      width: 100%;
+      background: #eee;
+      color: #333;
+    }
+
+    .stop:hover {
+      background: #ddd;
+    }
+
+    .range-value {
+      text-align: right;
+      color: #666;
+      font-size: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 20px;
+      }
+
+      .controls {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h1>🎙️ Text to Voice</h1>
+    <p class="subtitle">Apna text likhein aur awaaz mein sunein</p>
+
+    <textarea id="text" placeholder="Yahan apna text likhein..."></textarea>
+
+    <label for="voice">🗣️ Voice Select Karein</label>
+    <select id="voice">
+      <option>Loading voices...</option>
+    </select>
+
+    <div class="controls">
+
+      <div>
+        <label for="speed">⚡ Speed</label>
+        <input
+          type="range"
+          id="speed"
+          min="0.5"
+          max="2"
+          value="1"
+          step="0.1"
+        >
+        <div class="range-value">
+          <span id="speedValue">1</span>x
+        </div>
+      </div>
+
+      <div>
+        <label for="pitch">🎵 Pitch</label>
+        <input
+          type="range"
+          id="pitch"
+          min="0"
+          max="2"
+          value="1"
+          step="0.1"
+        >
+        <div class="range-value">
+          <span id="pitchValue">1</span>
+        </div>
+      </div>
+
+    </div>
+
+    <button class="speak" onclick="speakText()">
+      🔊 Speak
+    </button>
+
+    <button class="stop" onclick="stopSpeech()">
+      ⛔ Stop
+    </button>
+
+  </div>
+
+  <script>
+    const textInput = document.getElementById("text");
+    const voiceSelect = document.getElementById("voice");
+    const speed = document.getElementById("speed");
+    const pitch = document.getElementById("pitch");
+
+    const speedValue = document.getElementById("speedValue");
+    const pitchValue = document.getElementById("pitchValue");
+
+    let voices = [];
+
+    function loadVoices() {
+      voices = speechSynthesis.getVoices();
+
+      voiceSelect.innerHTML = "";
+
+      voices.forEach((voice, index) => {
+        const option = document.createElement("option");
+
+        option.value = index;
+        option.textContent =
+          voice.name + " (" + voice.lang + ")";
+
+        voiceSelect.appendChild(option);
+      });
+    }
+
+    speechSynthesis.onvoiceschanged = loadVoices;
+
+    loadVoices();
+
+    speed.addEventListener("input", () => {
+      speedValue.textContent = speed.value;
+    });
+
+    pitch.addEventListener("input", () => {
+      pitchValue.textContent = pitch.value;
+    });
+
+    function speakText() {
+
+      const text = textInput.value.trim();
+
+      if (!text) {
+        alert("Pehle kuch text likhein!");
+        return;
+      }
+
+      speechSynthesis.cancel();
+
+      const speech = new SpeechSynthesisUtterance(text);
+
+      const selectedVoice = voices[voiceSelect.value];
+
+      if (selectedVoice) {
+        speech.voice = selectedVoice;
+      }
+
+      speech.rate = parseFloat(speed.value);
+      speech.pitch = parseFloat(pitch.value);
+
+      speechSynthesis.speak(speech);
+    }
+
+    function stopSpeech() {
+      speechSynthesis.cancel();
+    }
+  </script>
+
+</body>
+      </html>
